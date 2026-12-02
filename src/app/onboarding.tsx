@@ -3,6 +3,7 @@ import { Coffee, Zap } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { coffeeBrands } from '../data/brands';
 import { colors } from '../theme';
 
 type Role = 'worker' | 'owner';
@@ -10,15 +11,6 @@ const roles = [
   {id:'worker' as const,icon:Zap,title:'근로자로 일할래요',copy:'경력 있는 커피 브랜드의 긴급 근무를 찾아요'},
   {id:'owner' as const,icon:Coffee,title:'점주로 구인할래요',copy:'우리 카페에 바로 투입할 경력자를 찾아요'},
 ];
-const brandOptions = [
-  {name:'메가MGC커피',logo:require('../../assets/brands/mega.jpg')},
-  {name:'컴포즈커피',logo:require('../../assets/brands/compose.jpg')},
-  {name:'빽다방',logo:require('../../assets/brands/paik.jpg')},
-  {name:'이디야커피',logo:require('../../assets/brands/ediya.jpg')},
-  {name:'투썸플레이스',logo:require('../../assets/brands/twosome.jpg')},
-  {name:'더벤티',logo:require('../../assets/brands/venti.jpg')},
-];
-
 export default function OnboardingScreen(){
   const [role,setRole]=useState<Role>('worker'); const [brands,setBrands]=useState(['메가MGC커피']);
   const selectBrand=(brand:string)=>setBrands(current=>role==='owner'?[brand]:current.includes(brand)?(current.length===1?current:current.filter(item=>item!==brand)):[...current,brand]);
@@ -30,7 +22,7 @@ export default function OnboardingScreen(){
         <View style={s.roleIcon}><Icon size={24} color={selected?colors.primary:colors.ink}/></View><View style={s.roleCopy}><Text style={s.roleTitle}>{item.title}</Text><Text style={s.roleDescription}>{item.copy}</Text></View><View style={[s.radio,selected&&s.radioSelected]}>{selected&&<View style={s.radioDot}/>}</View>
       </Pressable>})}</View>
       <Text style={s.sectionTitle}>{role==='worker'?'일해본 커피 브랜드':'운영 중인 커피 브랜드'}</Text><Text style={s.helper}>{role==='worker'?'1개 이상 선택 · 복수 선택 가능':'카페 매장 등록은 다음 단계에서 진행해요.'}</Text>
-      <View style={s.brandGrid}>{brandOptions.map(item=>{const selected=brands.includes(item.name);return <Pressable key={item.name} onPress={()=>selectBrand(item.name)} style={[s.brand,selected&&s.brandSelected]}><View style={s.brandMark}><Image source={item.logo} style={s.brandLogo} resizeMode="cover"/></View><Text style={[s.brandText,selected&&s.brandTextSelected]} numberOfLines={1}>{item.name}</Text></Pressable>})}</View>
+      <View style={s.brandGrid}>{coffeeBrands.map(item=>{const selected=brands.includes(item.name);return <Pressable key={item.name} onPress={()=>selectBrand(item.name)} style={[s.brand,selected&&s.brandSelected]}><View style={s.brandMark}><Image source={item.logo} style={s.brandLogo} resizeMode="cover"/></View><Text style={[s.brandText,selected&&s.brandTextSelected]} numberOfLines={1}>{item.name}</Text></Pressable>})}</View>
     </ScrollView>
     <View style={s.footer}><Pressable style={s.button} onPress={()=>router.replace({pathname:'/dashboard/[role]',params:{role,brands:brands.join(',')}})}><Text style={s.buttonText}>다음</Text></Pressable></View>
   </SafeAreaView>;
